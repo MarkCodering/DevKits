@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Agentic Delivery"
+  short_description: "Cold-check changes against target and risk"
+  default_prompt: "Use $verify-agentic-delivery to independently verify this candidate change and report evidence gaps."

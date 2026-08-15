@@ -1,0 +1,4 @@
+interface:
+  display_name: "Distill Context Capsule"
+  short_description: "Compress task state without losing authority"
+  default_prompt: "Use $distill-context-capsule to produce a continuation record for the next engineer or agent."

@@ -1,0 +1,20 @@
+{
+  "name": "agentic-software-engineering",
+  "interface": {
+    "displayName": "Agentic Software Engineering"
+  },
+  "plugins": [
+    {
+      "name": "agentic-software-engineering",
+      "source": {
+        "source": "local",
+        "path": "./plugins/agentic-software-engineering"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

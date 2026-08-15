@@ -1,0 +1,4 @@
+interface:
+  display_name: "Govern Agentic Release"
+  short_description: "Gate merge release canary and rollback"
+  default_prompt: "Use $govern-agentic-release to build an evidence-backed release and rollback decision."

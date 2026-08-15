@@ -1,0 +1,4 @@
+interface:
+  display_name: "Adopt Agentic Engineering"
+  short_description: "Roll out agentic engineering controls safely"
+  default_prompt: "Use $adopt-agentic-engineering to assess our maturity and create a practical adoption roadmap."

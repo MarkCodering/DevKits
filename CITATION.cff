@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use these skills, cite the repository and the source book."
+title: "Agentic Software Engineering Skills"
+type: software
+version: 0.1.0
+date-released: 2026-08-15
+authors:
+  - family-names: "Chen"
+    given-names: "Hao-Yuan"
+    alias: "Mark Chen"
+license: Apache-2.0
+references:
+  - type: book
+    title: "Agentic Software Engineering: A zero-trust field guide for engineering with AI coding agents"
+    authors:
+      - family-names: "Chen"
+        given-names: "Hao-Yuan"
+    year: 2026

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Agent Route"
+  short_description: "Map repository work into a proof-backed DAG"
+  default_prompt: "Use $design-agent-route to inspect this repository and create a bounded implementation DAG."

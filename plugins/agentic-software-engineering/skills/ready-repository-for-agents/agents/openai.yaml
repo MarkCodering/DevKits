@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ready Repository for Agents"
+  short_description: "Make repository truth executable and local"
+  default_prompt: "Use $ready-repository-for-agents to audit this codebase and improve its agent engineering harness."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Orchestrate Parallel Agents"
+  short_description: "Run isolated DAG nodes with controlled fan-in"
+  default_prompt: "Use $orchestrate-parallel-agents to identify safe concurrency and define integration ownership."

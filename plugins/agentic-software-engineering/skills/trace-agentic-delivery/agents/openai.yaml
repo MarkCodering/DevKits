@@ -1,0 +1,4 @@
+interface:
+  display_name: "TRACE Agentic Delivery"
+  short_description: "Run verifiable TRACE software delivery"
+  default_prompt: "Use $trace-agentic-delivery to take this software task from Target through evidence-backed evaluation."

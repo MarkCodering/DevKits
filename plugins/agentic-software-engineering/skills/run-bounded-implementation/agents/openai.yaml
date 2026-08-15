@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run Bounded Implementation"
+  short_description: "Execute one scoped issue with hard stop rules"
+  default_prompt: "Use $run-bounded-implementation to complete this issue within its write and evidence boundaries."

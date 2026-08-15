@@ -1,0 +1,31 @@
+{
+  "name": "agentic-software-engineering",
+  "version": "0.1.0",
+  "description": "A zero-trust operating kit for verifiable software delivery with AI coding agents.",
+  "author": {
+    "name": "Hao-Yuan Chen (Mark Chen)"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "agentic-software-engineering",
+    "coding-agents",
+    "trace",
+    "verification",
+    "software-delivery"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Agentic Software Engineering",
+    "shortDescription": "Verifiable delivery methods for coding agents",
+    "longDescription": "Eleven maintainable skills that apply TRACE, bounded agency, context compression, independent verification, risk-aware release, and organizational adoption.",
+    "developerName": "Hao-Yuan Chen (Mark Chen)",
+    "category": "Developer Tools",
+    "capabilities": ["Plan", "Write", "Verify", "Orchestrate"],
+    "defaultPrompt": [
+      "Run this change through TRACE.",
+      "Turn this request into a bounded agent plan.",
+      "Independently verify this agent-produced change."
+    ],
+    "brandColor": "#1C3042"
+  }
+}

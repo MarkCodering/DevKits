@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apply Delivery Playbook"
+  short_description: "Choose a risk-aware software delivery playbook"
+  default_prompt: "Use $apply-delivery-playbook to select and apply the right TRACE playbook for this change."
