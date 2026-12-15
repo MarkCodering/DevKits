@@ -12,8 +12,10 @@ The governing idea is simple:
 
 Pick your agent. Every skill is a standard `SKILL.md` folder under `plugins/agentic-software-engineering/skills/`, so the same source works across tools.
 
+Install and sign in to your preferred CLI first. Run the commands below in the same Bash-compatible terminal on macOS or Linux with Git installed. The Codex installer and validation/package scripts also require Python 3.
+
 ```bash
-git clone <this-repo-url> agentic-software-engineering
+git clone https://github.com/MarkCodering/DevKits.git agentic-software-engineering
 cd agentic-software-engineering
 SKILLS="$PWD/plugins/agentic-software-engineering/skills"
 ```
@@ -23,7 +25,7 @@ SKILLS="$PWD/plugins/agentic-software-engineering/skills"
 | **Codex** | `./scripts/install.sh` | `$trace-agentic-delivery` |
 | **Claude Code** | `mkdir -p ~/.claude/skills && cp -R "$SKILLS"/* ~/.claude/skills/` | `/trace-agentic-delivery` or just describe the task |
 | **OpenCode** | `mkdir -p ~/.config/opencode/skills && cp -R "$SKILLS"/* ~/.config/opencode/skills/` | Ask the agent; it loads skills by name via its `skill` tool |
-| **Antigravity CLI** | `mkdir -p ~/.gemini/antigravity/skills && cp -R "$SKILLS"/* ~/.gemini/antigravity/skills/` | Describe the task; matching skills are activated automatically |
+| **Antigravity CLI** | `mkdir -p ~/.gemini/config/skills && cp -R "$SKILLS"/* ~/.gemini/config/skills/` | Describe the task; matching skills are activated automatically |
 
 Then start a **new** session so the skills are discovered, and try:
 
@@ -33,15 +35,15 @@ Run this change through TRACE: <describe your task>
 
 ### Details per agent
 
-**Codex.** The installer validates the repo, registers this checkout as a local Codex marketplace, and installs `agentic-software-engineering`. Requires the `codex` CLI on `PATH`.
+**Codex.** The installer validates the repo, registers this checkout as a local Codex marketplace, and installs `agentic-software-engineering`. Requires the `codex` CLI on `PATH` with `codex plugin` support.
 
 **Claude Code.** Use `~/.claude/skills/` for all projects, or `<project>/.claude/skills/` to scope the skills to one repository. Use `ln -s` instead of `cp -R` to keep skills in sync with `git pull`.
 
 **OpenCode.** Use `~/.config/opencode/skills/` globally or `<project>/.opencode/skills/` per project. OpenCode also discovers `.claude/skills/`, so the Claude Code install above works too.
 
-**Antigravity CLI.** Use `~/.gemini/antigravity/skills/` globally or `<project>/.agent/skills/` per workspace.
+**Antigravity CLI.** Use `~/.gemini/config/skills/` globally or `<project>/.agents/skills/` per workspace. These locations are shared with the Antigravity App. See the [Antigravity skills documentation](https://antigravity.google/docs/skills/#cli-skill-locations).
 
-> Skill directory locations are owned by each tool and can change between releases. If a path above does not work, check your agent's current skills documentation; the `SKILL.md` folders themselves need no changes.
+> Skill directory locations are owned by each tool and can change between releases. If a path above does not work, check the current [Claude Code](https://code.claude.com/docs/en/skills), [OpenCode](https://opencode.ai/docs/skills/), or [Antigravity](https://antigravity.google/docs/skills/) skills documentation; the `SKILL.md` folders themselves need no changes.
 
 ### Validate and package
 
