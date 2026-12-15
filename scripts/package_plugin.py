@@ -18,13 +18,15 @@ SKIP_SUFFIXES = {".pyc", ".pyo"}
 
 def collect(plugin: Path) -> list[Path]:
     """Return plugin files; raise ValueError on symlinks or paths leaving the plugin."""
+    if plugin.is_symlink():
+        raise ValueError("symlink not allowed as plugin root")
     base = plugin.resolve()
     files: list[Path] = []
     for path in plugin.rglob("*"):
-        if any(part in SKIP_PARTS for part in path.parts) or path.suffix in SKIP_SUFFIXES:
-            continue
         if path.is_symlink():
             raise ValueError(f"symlink not allowed in plugin: {path.relative_to(plugin)}")
+        if any(part in SKIP_PARTS for part in path.relative_to(plugin).parts) or path.suffix in SKIP_SUFFIXES:
+            continue
         if not path.is_file():
             continue
         if not path.resolve().is_relative_to(base):

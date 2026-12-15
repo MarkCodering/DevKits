@@ -7,6 +7,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 MARKDOWN_LINK = re.compile(r"\[[^]]+\]\(([^)]+)\)")
 FORBIDDEN_NAMES = {".DS_Store", "__pycache__"}
 MAX_FILE_BYTES = 1_000_000
-EXECUTABLE_ALLOWED = {"scripts"}
+SCRIPT_SUFFIXES = {".sh", ".py", ".ps1"}
 SECRET_PATTERNS = {
     "private key block": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "AWS access key id": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
@@ -27,7 +28,7 @@ SECRET_PATTERNS = {
     "Slack token": re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b"),
 }
 # Built from fragments so this file does not flag itself.
-HOME_PATH = re.compile(r"(?<![\w.])/(?:" + "Users" + "|" + "home" + r")/[A-Za-z0-9._-]+/")
+HOME_PATH = re.compile(r"(?<![\w.])/(?:" + "Users" + "|" + "home" + r")/[A-Za-z0-9._-]+(?:/|\b)")
 EXPECTED_SKILLS = {
     "trace-agentic-delivery",
     "write-target-contract",
@@ -69,6 +70,25 @@ def parse_frontmatter(path: Path, errors: list[str]) -> dict[str, str]:
     return values
 
 
+def validate_links(path: Path, boundary: Path, errors: list[str]) -> None:
+    """Check local Markdown destinations against their skill or repository root."""
+    for target in MARKDOWN_LINK.findall(path.read_text(encoding="utf-8")):
+        destination = target.strip()
+        if destination.startswith("<"):
+            destination = destination.split(">", 1)[0][1:]
+        else:
+            destination = destination.split(maxsplit=1)[0] if destination else ""
+        url = urlsplit(destination)
+        if url.scheme in {"http", "https", "mailto"} or destination.startswith("#"):
+            continue
+        local = unquote(url.path).replace("\\", "/")
+        linked = (path.parent / local).resolve()
+        if url.scheme or url.netloc or not linked.is_relative_to(boundary.resolve()):
+            fail(errors, f"{path.relative_to(ROOT)}: link escapes {boundary.name} directory {target}")
+        elif not linked.exists():
+            fail(errors, f"{path.relative_to(ROOT)}: broken link {target}")
+
+
 def validate_skill(path: Path, errors: list[str]) -> None:
     skill_file = path / "SKILL.md"
     agent_file = path / "agents" / "openai.yaml"
@@ -92,14 +112,8 @@ def validate_skill(path: Path, errors: list[str]) -> None:
         agent_text = agent_file.read_text(encoding="utf-8")
         if f"${path.name}" not in agent_text:
             fail(errors, f"{agent_file.relative_to(ROOT)}: default prompt must name ${path.name}")
-    for target in MARKDOWN_LINK.findall(text):
-        if target.startswith(("http://", "https://", "#")):
-            continue
-        linked = (skill_file.parent / target.split("#", 1)[0]).resolve()
-        if not linked.is_relative_to(path.resolve()):
-            fail(errors, f"{skill_file.relative_to(ROOT)}: link escapes skill directory {target}")
-        elif not linked.exists():
-            fail(errors, f"{skill_file.relative_to(ROOT)}: broken link {target}")
+    for markdown in path.rglob("*.md"):
+        validate_links(markdown, path, errors)
     references = list((path / "references").glob("*.md"))
     if not references:
         fail(errors, f"{path.relative_to(ROOT)}: expected at least one method reference")
@@ -109,15 +123,17 @@ def scan_tree(errors: list[str]) -> None:
     """Reject symlinks, stray executables, oversized files, secrets, and home paths."""
     for path in sorted(ROOT.rglob("*")):
         relative = path.relative_to(ROOT)
-        if ".git" in path.parts or "dist" in path.parts:
+        if relative.parts[0] in {".git", "dist"}:
             continue
         if path.is_symlink():
             fail(errors, f"symlink not allowed: {relative}")
             continue
         if not path.is_file():
             continue
-        if path.stat().st_mode & 0o111 and relative.parts[0] not in EXECUTABLE_ALLOWED:
-            fail(errors, f"executable bit not allowed outside scripts/: {relative}")
+        if path.stat().st_mode & 0o111 and not (
+            relative.parts[0] == "scripts" and path.suffix in SCRIPT_SUFFIXES
+        ):
+            fail(errors, f"executable bit not allowed on non-script: {relative}")
         if path.stat().st_size > MAX_FILE_BYTES:
             fail(errors, f"file exceeds {MAX_FILE_BYTES} bytes: {relative}")
             continue
@@ -130,10 +146,18 @@ def scan_tree(errors: list[str]) -> None:
                 fail(errors, f"possible {label} in {relative}")
         if HOME_PATH.search(text):
             fail(errors, f"absolute home-directory path in {relative}")
+        if path.suffix.lower() == ".md" and not path.is_relative_to(SKILLS):
+            validate_links(path, ROOT, errors)
 
 
 def main() -> int:
     errors: list[str] = []
+    scan_tree(errors)
+    if errors:
+        print("Repository validation failed:")
+        for error in errors:
+            print(f"- {error}")
+        return 1
     manifest_path = PLUGIN / ".codex-plugin" / "plugin.json"
     if not manifest_path.is_file():
         fail(errors, "missing plugin manifest")
@@ -175,14 +199,12 @@ def main() -> int:
             fail(errors, f"method map missing {name}")
 
     for path in ROOT.rglob("*"):
-        if ".git" in path.parts or "dist" in path.parts:
+        if path.relative_to(ROOT).parts[0] in {".git", "dist"}:
             continue
         if path.name in FORBIDDEN_NAMES or path.suffix in {".pyc", ".pyo"}:
             fail(errors, f"forbidden generated artifact: {path.relative_to(ROOT)}")
         if path.is_file() and path.suffix.lower() == ".pdf":
             fail(errors, f"source PDF must not ship: {path.relative_to(ROOT)}")
-
-    scan_tree(errors)
 
     if errors:
         print("Repository validation failed:")

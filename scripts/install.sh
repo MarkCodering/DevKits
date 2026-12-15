@@ -58,9 +58,9 @@ if ! command -v codex >/dev/null 2>&1; then
 fi
 
 if [[ "$ACTION" == "uninstall" ]]; then
-  # Each step tolerates "not installed" so uninstall is idempotent.
-  run codex plugin remove "$SELECTOR" || echo "Note: plugin was not installed or could not be removed."
-  run codex plugin marketplace remove "$MARKETPLACE_NAME" || echo "Note: marketplace was not registered or could not be removed."
+  # Codex handles absent local entries; permission/configuration errors must fail.
+  run codex plugin remove "$SELECTOR"
+  run codex plugin marketplace remove "$MARKETPLACE_NAME"
   echo "Uninstalled $PLUGIN_NAME."
   exit 0
 fi
@@ -77,15 +77,9 @@ if [[ "$VALIDATE" -eq 1 ]]; then
   fi
 fi
 
-# Re-adding an existing marketplace may fail; that is fine if it is registered.
-if ! run codex plugin marketplace add "$PROJECT_ROOT"; then
-  if codex plugin marketplace list 2>/dev/null | grep -Fq "$MARKETPLACE_NAME"; then
-    echo "Note: marketplace already registered; continuing."
-  else
-    echo "Error: could not register the marketplace." >&2
-    exit 1
-  fi
-fi
+# Codex treats an already-added source as success. Do not suppress other errors:
+# a matching name alone does not prove it points at this checkout.
+run codex plugin marketplace add "$PROJECT_ROOT"
 run codex plugin add "$SELECTOR"
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
