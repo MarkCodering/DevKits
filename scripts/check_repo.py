@@ -17,6 +17,17 @@ MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 MARKDOWN_LINK = re.compile(r"\[[^]]+\]\(([^)]+)\)")
 FORBIDDEN_NAMES = {".DS_Store", "__pycache__"}
+MAX_FILE_BYTES = 1_000_000
+EXECUTABLE_ALLOWED = {"scripts"}
+SECRET_PATTERNS = {
+    "private key block": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    "AWS access key id": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    "GitHub token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
+    "API-style secret key": re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
+    "Slack token": re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b"),
+}
+# Built from fragments so this file does not flag itself.
+HOME_PATH = re.compile(r"(?<![\w.])/(?:" + "Users" + "|" + "home" + r")/[A-Za-z0-9._-]+/")
 EXPECTED_SKILLS = {
     "trace-agentic-delivery",
     "write-target-contract",
@@ -85,11 +96,40 @@ def validate_skill(path: Path, errors: list[str]) -> None:
         if target.startswith(("http://", "https://", "#")):
             continue
         linked = (skill_file.parent / target.split("#", 1)[0]).resolve()
-        if not linked.exists():
+        if not linked.is_relative_to(path.resolve()):
+            fail(errors, f"{skill_file.relative_to(ROOT)}: link escapes skill directory {target}")
+        elif not linked.exists():
             fail(errors, f"{skill_file.relative_to(ROOT)}: broken link {target}")
     references = list((path / "references").glob("*.md"))
     if not references:
         fail(errors, f"{path.relative_to(ROOT)}: expected at least one method reference")
+
+
+def scan_tree(errors: list[str]) -> None:
+    """Reject symlinks, stray executables, oversized files, secrets, and home paths."""
+    for path in sorted(ROOT.rglob("*")):
+        relative = path.relative_to(ROOT)
+        if ".git" in path.parts or "dist" in path.parts:
+            continue
+        if path.is_symlink():
+            fail(errors, f"symlink not allowed: {relative}")
+            continue
+        if not path.is_file():
+            continue
+        if path.stat().st_mode & 0o111 and relative.parts[0] not in EXECUTABLE_ALLOWED:
+            fail(errors, f"executable bit not allowed outside scripts/: {relative}")
+        if path.stat().st_size > MAX_FILE_BYTES:
+            fail(errors, f"file exceeds {MAX_FILE_BYTES} bytes: {relative}")
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for label, pattern in SECRET_PATTERNS.items():
+            if pattern.search(text):
+                fail(errors, f"possible {label} in {relative}")
+        if HOME_PATH.search(text):
+            fail(errors, f"absolute home-directory path in {relative}")
 
 
 def main() -> int:
@@ -141,6 +181,8 @@ def main() -> int:
             fail(errors, f"forbidden generated artifact: {path.relative_to(ROOT)}")
         if path.is_file() and path.suffix.lower() == ".pdf":
             fail(errors, f"source PDF must not ship: {path.relative_to(ROOT)}")
+
+    scan_tree(errors)
 
     if errors:
         print("Repository validation failed:")

@@ -10,22 +10,59 @@ The governing idea is simple:
 
 ## Install
 
-Clone or download the repository, then run:
+**Prerequisites:** `git`, `python3` (3.9+), and the [Codex CLI](https://github.com/openai/codex) on `PATH`. macOS and Linux are supported directly; on Windows use WSL.
 
 ```bash
+git clone <repository-url> agentic-software-engineering
+cd agentic-software-engineering
+./scripts/install.sh        # or: make install
+```
+
+The installer validates the checkout, registers it as a local Codex marketplace, and installs `agentic-software-engineering`. Start a new Codex task afterwards so the skills are discovered. Review the scripts before running them; the installer never downloads or executes remote code.
+
+Useful flags: `--dry-run` (print commands only), `--no-validate`, `--help`.
+
+### Update
+
+```bash
+git pull --ff-only
 ./scripts/install.sh
 ```
 
-The installer registers this checkout as a local Codex marketplace and installs `agentic-software-engineering`. Start a new Codex task after installation so the skills are discovered.
+The installer is safe to re-run.
 
-To inspect without installing:
+### Uninstall
 
 ```bash
-./scripts/validate.sh
-./scripts/package.sh
+./scripts/install.sh --uninstall   # or: make uninstall
 ```
 
-The packaged plugin is written to `dist/agentic-software-engineering.zip`.
+### Manual install (no installer)
+
+Download `agentic-software-engineering.zip` and its `.sha256` file from a release, then verify before using:
+
+```bash
+shasum -a 256 -c agentic-software-engineering.zip.sha256   # sha256sum -c on Linux
+mkdir agentic-software-engineering-plugin
+unzip agentic-software-engineering.zip -d agentic-software-engineering-plugin
+```
+
+Point your Codex plugin configuration at the extracted folder. See [SECURITY.md](SECURITY.md) for more on verification.
+
+### Troubleshooting
+
+- `Codex CLI was not found on PATH`: install Codex, then open a new shell.
+- `python3 is required`: install Python 3.9+, or pass `--no-validate`.
+- Skills not visible: start a new Codex task; confirm with `codex plugin list`.
+- Validation failure: run `./scripts/validate.sh` and fix the reported items.
+
+### Build and inspect without installing
+
+```bash
+make validate test package
+```
+
+The plugin and its SHA-256 checksum are written to `dist/`.
 
 ## Skill catalog
 
