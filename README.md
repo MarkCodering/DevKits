@@ -2,30 +2,53 @@
 
 A practical, zero-trust operating kit for engineering with AI coding agents.
 
-This repository translates the methods in *Agentic Software Engineering* by Hao-Yuan Chen (Mark Chen) into 11 installable Codex skills. The suite helps agents define human-owned outcomes, plan bounded work, execute with stop conditions, preserve useful context, verify independently, and release according to evidence and risk.
+This repository translates the methods in *Agentic Software Engineering* by Hao-Yuan Chen (Mark Chen) into 11 installable agent skills for Codex, Claude Code, OpenCode, and Antigravity CLI. The suite helps agents define human-owned outcomes, plan bounded work, execute with stop conditions, preserve useful context, verify independently, and release according to evidence and risk.
 
 The governing idea is simple:
 
 > Humans define success and authority. Agents perform bounded work. Evidence decides whether the work is complete.
 
-## Install
+## Quick start
 
-Clone or download the repository, then run:
-
-```bash
-./scripts/install.sh
-```
-
-The installer registers this checkout as a local Codex marketplace and installs `agentic-software-engineering`. Start a new Codex task after installation so the skills are discovered.
-
-To inspect without installing:
+Pick your agent. Every skill is a standard `SKILL.md` folder under `plugins/agentic-software-engineering/skills/`, so the same source works across tools.
 
 ```bash
-./scripts/validate.sh
-./scripts/package.sh
+git clone <this-repo-url> agentic-software-engineering
+cd agentic-software-engineering
+SKILLS="$PWD/plugins/agentic-software-engineering/skills"
 ```
 
-The packaged plugin is written to `dist/agentic-software-engineering.zip`.
+| Agent | Install | Invoke |
+| --- | --- | --- |
+| **Codex** | `./scripts/install.sh` | `$trace-agentic-delivery` |
+| **Claude Code** | `mkdir -p ~/.claude/skills && cp -R "$SKILLS"/* ~/.claude/skills/` | `/trace-agentic-delivery` or just describe the task |
+| **OpenCode** | `mkdir -p ~/.config/opencode/skills && cp -R "$SKILLS"/* ~/.config/opencode/skills/` | Ask the agent; it loads skills by name via its `skill` tool |
+| **Antigravity CLI** | `mkdir -p ~/.gemini/antigravity/skills && cp -R "$SKILLS"/* ~/.gemini/antigravity/skills/` | Describe the task; matching skills are activated automatically |
+
+Then start a **new** session so the skills are discovered, and try:
+
+```text
+Run this change through TRACE: <describe your task>
+```
+
+### Details per agent
+
+**Codex.** The installer validates the repo, registers this checkout as a local Codex marketplace, and installs `agentic-software-engineering`. Requires the `codex` CLI on `PATH`.
+
+**Claude Code.** Use `~/.claude/skills/` for all projects, or `<project>/.claude/skills/` to scope the skills to one repository. Use `ln -s` instead of `cp -R` to keep skills in sync with `git pull`.
+
+**OpenCode.** Use `~/.config/opencode/skills/` globally or `<project>/.opencode/skills/` per project. OpenCode also discovers `.claude/skills/`, so the Claude Code install above works too.
+
+**Antigravity CLI.** Use `~/.gemini/antigravity/skills/` globally or `<project>/.agent/skills/` per workspace.
+
+> Skill directory locations are owned by each tool and can change between releases. If a path above does not work, check your agent's current skills documentation; the `SKILL.md` folders themselves need no changes.
+
+### Validate and package
+
+```bash
+./scripts/validate.sh   # check skill structure and provenance
+./scripts/package.sh    # writes dist/agentic-software-engineering.zip
+```
 
 ## Skill catalog
 
