@@ -12,7 +12,7 @@ The governing idea is simple:
 
 Pick your agent. Every skill is a standard `SKILL.md` folder under `plugins/agentic-software-engineering/skills/`, so the same source works across tools.
 
-Install and sign in to your preferred CLI first. Run the commands below in the same Bash-compatible terminal on macOS or Linux with Git installed. The Codex installer and validation/package scripts also require Python 3.
+Install and sign in to your preferred CLI first. Run the commands below in the same Bash-compatible terminal on macOS or Linux with Git installed; on Windows use WSL. The Codex installer and validation/package scripts also require Python 3.9+.
 
 ```bash
 git clone https://github.com/MarkCodering/DevKits.git agentic-software-engineering
@@ -35,7 +35,7 @@ Run this change through TRACE: <describe your task>
 
 ### Details per agent
 
-**Codex.** The installer validates the repo, registers this checkout as a local Codex marketplace, and installs `agentic-software-engineering`. Requires the `codex` CLI on `PATH` with `codex plugin` support.
+**Codex.** The installer validates the repo, registers this checkout as a local Codex marketplace, and installs `agentic-software-engineering`. Requires the [Codex CLI](https://github.com/openai/codex) on `PATH` with `codex plugin` support. You can also run `make install`. Review the scripts before running them; the installer never downloads or executes remote code. Useful flags: `--dry-run` (print commands only), `--no-validate`, `--help`.
 
 **Claude Code.** Use `~/.claude/skills/` for all projects, or `<project>/.claude/skills/` to scope the skills to one repository. Use `ln -s` instead of `cp -R` to keep skills in sync with `git pull`.
 
@@ -45,12 +45,47 @@ Run this change through TRACE: <describe your task>
 
 > Skill directory locations are owned by each tool and can change between releases. If a path above does not work, check the current [Claude Code](https://code.claude.com/docs/en/skills), [OpenCode](https://opencode.ai/docs/skills/), or [Antigravity](https://antigravity.google/docs/skills/) skills documentation; the `SKILL.md` folders themselves need no changes.
 
-### Validate and package
+### Update
 
 ```bash
-./scripts/validate.sh   # check skill structure and provenance
-./scripts/package.sh    # writes dist/agentic-software-engineering.zip
+git pull --ff-only
+./scripts/install.sh
 ```
+
+The installer is safe to re-run.
+
+### Uninstall
+
+```bash
+./scripts/install.sh --uninstall   # or: make uninstall
+```
+
+### Manual install (no installer)
+
+Download `agentic-software-engineering.zip` and its `.sha256` file from a release, then verify before using:
+
+```bash
+shasum -a 256 -c agentic-software-engineering.zip.sha256   # sha256sum -c on Linux
+mkdir agentic-software-engineering-plugin
+unzip agentic-software-engineering.zip -d agentic-software-engineering-plugin
+```
+
+Point your Codex plugin configuration at the extracted folder. See [SECURITY.md](SECURITY.md) for more on verification.
+
+### Troubleshooting
+
+- `Codex CLI was not found on PATH`: install Codex, then open a new shell.
+- `python3 is required`: install Python 3.9+, or pass `--no-validate`.
+- Skills not visible: start a new Codex task; confirm with `codex plugin list`.
+- Validation failure: run `./scripts/validate.sh` and fix the reported items.
+
+### Build and inspect without installing
+
+```bash
+make validate test package
+```
+
+The plugin and its SHA-256 checksum are written to `dist/`.
 
 ## Skill catalog
 
